@@ -1,0 +1,7 @@
+;; ============================================
+;; MiniLang-CPC / Z80
+;; Archivo de prueba léxica completo
+;; ============================================
+u8 main(){
+    const u8 maxLifes = 8;
+}

@@ -47,13 +47,13 @@ COMENTARIO  = ";;"[^\r\n]*
 
 "const"         { return token(sym.CONST); }
 
-"u8"            { return token(sym.TIPO_U8); }
-"i8"            { return token(sym.TIPO_I8); }
-"u16"           { return token(sym.TIPO_U16); }
-"i16"           { return token(sym.TIPO_I16); }
-"bool"          { return token(sym.TIPO_BOOL); }
-"void"          { return token(sym.TIPO_VOID); }
-"char"          { return token(sym.TIPO_CHAR); }
+"u8"            { return token(sym.TIPO_U8, "u8"); }
+"i8"            { return token(sym.TIPO_I8, "i8"); }
+"u16"           { return token(sym.TIPO_U16, "u16"); }
+"i16"           { return token(sym.TIPO_I16, "i16"); }
+"bool"          { return token(sym.TIPO_BOOL, "bool"); }
+"void"          { return token(sym.TIPO_VOID, "void"); }
+"char"          { return token(sym.TIPO_CHAR, "char"); }
 
 "true"          { return token(sym.BOOL_TRUE); }
 "false"         { return token(sym.BOOL_FALSE); }
@@ -92,11 +92,11 @@ COMENTARIO  = ";;"[^\r\n]*
 {ENTERO_ERR}    { return token(sym.ERROR_ENTERO_CERO_IZQ); }
 \'([^\'\\]|\\.)* { return token(sym.ERROR_CARACTER_SIN_CERRAR); }
 
-{HEX}           { return token(sym.NUM_HEX); }
-{BINARIO}       { return token(sym.NUM_BINARIO); }
-{ENTERO}        { return token(sym.NUM_ENTERO); }
-{CARACTER}      { return token(sym.CARACTER); }
+{HEX}           { return token(sym.NUM_HEX, Integer.parseInt(yytext().substring(1), 16)); }
+{BINARIO}       { return token(sym.NUM_BINARIO, Integer.parseInt(yytext().substring(1), 2)); }
+{ENTERO}        { return token(sym.NUM_ENTERO, Integer.parseInt(yytext())); }
+{CARACTER}      { return token(sym.CARACTER, yytext()); }
 
-{ID}            { return token(sym.IDENTIFICADOR); }
+{ID}            { return token(sym.IDENTIFICADOR, yytext()); }
 
 .               { return token(sym.ERROR_LEXICO); }

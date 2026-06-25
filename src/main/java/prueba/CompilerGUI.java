@@ -4,6 +4,7 @@ import java.awt.*;
 import java.io.StringReader;
 import java.io.IOException;
 import java_cup.runtime.Symbol;
+import prueba.ast.*;
 
 public class CompilerGUI extends JFrame {
     private JTextArea inputArea;
@@ -262,12 +263,22 @@ public class CompilerGUI extends JFrame {
             LexerZ80 lexer = new LexerZ80(reader);
             ParserZ80 parser = new ParserZ80(lexer);
 
-            Object result = parser.parse();
+            java_cup.runtime.Symbol result = parser.parse();
             
-            if (result != null) {
-                syntacticOutput.setText("✓ ANÁLISIS SINTÁCTICO EXITOSO\n\n");
-                syntacticOutput.append("El código fuente es válido según la gramática Z80.\n");
-                syntacticOutput.append("\nResultado del análisis: " + result.toString());
+            if (result != null && result.value instanceof Program) {
+                Program ast = (Program) result.value;
+                
+                syntacticOutput.setText("✓ ANÁLISIS SINTÁCTICO EXITOSO\n");
+                syntacticOutput.append("=====================================================\n\n");
+                
+                syntacticOutput.append("ÁRBOL SINTÁCTICO (AST):\n");
+                syntacticOutput.append("---------------------\n");
+                syntacticOutput.append(ASTTreePrinter.print(ast));
+                
+                syntacticOutput.append("\n\nCÓDIGO REGENERADO:\n");
+                syntacticOutput.append("------------------\n");
+                syntacticOutput.append(ASTTreePrinter.printCode(ast));
+                
             } else {
                 syntacticOutput.setText("✓ ANÁLISIS SINTÁCTICO COMPLETADO\n\n");
                 syntacticOutput.append("El código fue procesado correctamente.");

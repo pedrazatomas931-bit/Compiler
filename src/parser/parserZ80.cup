@@ -1,4 +1,6 @@
 import java_cup.runtime.*;
+import prueba.ast.*;
+import java.util.*;
 
 parser code {:
     private SyntaxErrorException lastError = null;
@@ -14,308 +16,225 @@ parser code {:
  
 terminal RETURN, IF, ELSE, WHILE, CONST;
 
-terminal TIPO_U8;
-terminal TIPO_I8;
-terminal TIPO_U16;
-terminal TIPO_I16;
-terminal TIPO_BOOL;
-terminal TIPO_VOID;
-terminal TIPO_CHAR;
+terminal String TIPO_U8, TIPO_I8, TIPO_U16, TIPO_I16, TIPO_BOOL, TIPO_VOID, TIPO_CHAR;
 
-terminal BOOL_TRUE;
-terminal BOOL_FALSE;
+terminal BOOL_TRUE, BOOL_FALSE;
 
-terminal IGUALDAD;
-terminal DIFERENTE;
-terminal MENOR_IGUAL;
-terminal MAYOR_IGUAL;
-terminal MENOR;
-terminal MAYOR;
+terminal IGUALDAD, DIFERENTE, MENOR_IGUAL, MAYOR_IGUAL, MENOR, MAYOR;
 
-terminal AND_LOGICO;
-terminal OR_LOGICO;
-terminal NOT_LOGICO;
+terminal AND_LOGICO, OR_LOGICO, NOT_LOGICO;
 
-terminal ASIG_SUMA;
-terminal ASIG_RESTA;
-terminal ASIG_MULT;
-terminal ASIG_DIV;
-terminal ASIGNACION;
+terminal ASIG_SUMA, ASIG_RESTA, ASIG_MULT, ASIG_DIV, ASIGNACION;
 
-terminal SUMA;
-terminal RESTA;
-terminal MULTIPLICACION;
-terminal DIVISION;
-terminal MODULO;
+terminal SUMA, RESTA, MULTIPLICACION, DIVISION, MODULO;
 
-terminal PARENTESIS_ABRE;
-terminal PARENTESIS_CIERRA;
+terminal PARENTESIS_ABRE, PARENTESIS_CIERRA;
 
-terminal LLAVE_ABRE;
-terminal LLAVE_CIERRA;
+terminal LLAVE_ABRE, LLAVE_CIERRA;
 
-terminal PUNTO_COMA;
-terminal COMA;
-terminal DOS_PUNTOS;
+terminal PUNTO_COMA, COMA, DOS_PUNTOS;
 
-terminal NUM_ENTERO;
-terminal NUM_HEX;
-terminal NUM_BINARIO;
-terminal CARACTER;
+terminal Integer NUM_ENTERO, NUM_HEX, NUM_BINARIO;
+terminal String CARACTER, IDENTIFICADOR;
 
-terminal IDENTIFICADOR;
+terminal ERROR_LEXICO, ERROR_ENTERO_CERO_IZQ, ERROR_CARACTER_SIN_CERRAR, IF_SIN_ELSE;
 
-terminal ERROR_LEXICO;
-terminal ERROR_ENTERO_CERO_IZQ;
-terminal ERROR_CARACTER_SIN_CERRAR;
-terminal IF_SIN_ELSE;
+non terminal Program programa;
+non terminal List<Function> lista_funciones;
+non terminal Function funcion;
 
-non terminal programa;
-non terminal lista_funciones;
-non terminal funcion;
+non terminal Type tipo;
 
-non terminal tipo;
+non terminal List<Parameter> parametros;
+non terminal List<Parameter> lista_parametros;
+non terminal Parameter parametro;
 
-non terminal parametros;
-non terminal lista_parametros;
-non terminal parametro;
+non terminal Block bloque;
+non terminal List<Statement> lista_sentencias;
+non terminal Statement sentencia;
 
-non terminal bloque;
-non terminal lista_sentencias;
-non terminal sentencia;
+non terminal Declaration declaracion;
+non terminal Assignment asignacion;
+non terminal FunctionCall llamada_funcion;
 
-non terminal declaracion;
-non terminal asignacion;
-non terminal llamada_funcion;
+non terminal List<Expression> argumentos;
+non terminal List<Expression> lista_argumentos;
 
-non terminal argumentos;
-non terminal lista_argumentos;
+non terminal Statement if_stmt;
+non terminal Statement while_stmt;
+non terminal Statement return_stmt;
 
-non terminal if_stmt;
-non terminal while_stmt;
-non terminal return_stmt;
+non terminal Expression expresion;
+non terminal Expression exp_or;
+non terminal Expression exp_and;
+non terminal Expression exp_igualdad;
+non terminal Expression exp_relacional;
+non terminal Expression exp_aditiva;
+non terminal Expression exp_multiplicativa;
+non terminal Expression exp_unaria;
+non terminal Expression exp_primaria;
 
-non terminal expresion;
-non terminal exp_or;
-non terminal exp_and;
-non terminal exp_igualdad;
-non terminal exp_relacional;
-non terminal exp_aditiva;
-non terminal exp_multiplicativa;
-non terminal exp_unaria;
-non terminal exp_primaria;
-
-non terminal literal;
+non terminal Expression literal;
 
 precedence left OR_LOGICO;
 precedence left AND_LOGICO;
-
 precedence left IGUALDAD, DIFERENTE;
-
-precedence left MENOR,
-                MAYOR,
-                MENOR_IGUAL,
-                MAYOR_IGUAL;
-
+precedence left MENOR, MAYOR, MENOR_IGUAL, MAYOR_IGUAL;
 precedence left SUMA, RESTA;
-
-precedence left MULTIPLICACION,
-                DIVISION,
-                MODULO;
-
+precedence left MULTIPLICACION, DIVISION, MODULO;
 precedence right NOT_LOGICO;
-
 precedence nonassoc IF_SIN_ELSE;
 precedence nonassoc ELSE;
 
 start with programa;
 
-programa
-    ::= lista_funciones
-    ;
+programa ::= lista_funciones:l {: RESULT = new Program(l); :};
 
 lista_funciones
-    ::= lista_funciones funcion
-    | funcion
+    ::= lista_funciones:l funcion:f {: l.add(f); RESULT = l; :}
+    | funcion:f {: List<Function> l = new ArrayList<>(); l.add(f); RESULT = l; :}
     ;
 
-funcion
-    ::= tipo IDENTIFICADOR
-        PARENTESIS_ABRE
-        parametros
-        PARENTESIS_CIERRA
-        bloque
+funcion ::= tipo:t IDENTIFICADOR:id PARENTESIS_ABRE parametros:p PARENTESIS_CIERRA bloque:b
+    {: RESULT = new Function(t, id, p, b); :}
     ;
 
 tipo
-    ::= TIPO_U8
-    | TIPO_I8
-    | TIPO_U16
-    | TIPO_I16
-    | TIPO_BOOL
-    | TIPO_VOID
-    | TIPO_CHAR
+    ::= TIPO_U8 {: RESULT = Type.U8; :}
+    | TIPO_I8 {: RESULT = Type.I8; :}
+    | TIPO_U16 {: RESULT = Type.U16; :}
+    | TIPO_I16 {: RESULT = Type.I16; :}
+    | TIPO_BOOL {: RESULT = Type.BOOL; :}
+    | TIPO_VOID {: RESULT = Type.VOID; :}
+    | TIPO_CHAR {: RESULT = Type.CHAR; :}
     ;
 
 parametros
-    ::= lista_parametros
-    |
+    ::= lista_parametros:l {: RESULT = l; :}
+    | {: RESULT = new ArrayList<>(); :}
     ;
 
 lista_parametros
-    ::= lista_parametros COMA parametro
-    | parametro
+    ::= lista_parametros:l COMA parametro:p {: l.add(p); RESULT = l; :}
+    | parametro:p {: List<Parameter> l = new ArrayList<>(); l.add(p); RESULT = l; :}
     ;
 
-parametro
-    ::= tipo IDENTIFICADOR
-    ;
+parametro ::= tipo:t IDENTIFICADOR:id {: RESULT = new Parameter(t, id); :};
 
-bloque
-    ::= LLAVE_ABRE lista_sentencias LLAVE_CIERRA
-    ;
+bloque ::= LLAVE_ABRE lista_sentencias:l LLAVE_CIERRA {: RESULT = new Block(l); :};
 
 lista_sentencias
-    ::= lista_sentencias sentencia
-    |
+    ::= lista_sentencias:l sentencia:s {: l.add(s); RESULT = l; :}
+    | {: RESULT = new ArrayList<>(); :}
     ;
 
 sentencia
-    ::= declaracion
-    | asignacion PUNTO_COMA
-    | llamada_funcion PUNTO_COMA
-    | if_stmt
-    | while_stmt
-    | return_stmt
-    | bloque
+    ::= declaracion:d {: RESULT = d; :}
+    | asignacion:a PUNTO_COMA {: RESULT = a; :}
+    | llamada_funcion:c PUNTO_COMA {: RESULT = c; :}
+    | if_stmt:i {: RESULT = i; :}
+    | while_stmt:w {: RESULT = w; :}
+    | return_stmt:r {: RESULT = r; :}
+    | bloque:b {: RESULT = b; :}
     ;
 
 declaracion
-    ::= tipo IDENTIFICADOR PUNTO_COMA
-
-    | tipo IDENTIFICADOR
-      ASIGNACION expresion
-      PUNTO_COMA
-
-    | CONST tipo IDENTIFICADOR
-      ASIGNACION expresion
-      PUNTO_COMA
+    ::= tipo:t IDENTIFICADOR:id PUNTO_COMA {: RESULT = new Declaration(t, id); :}
+    | tipo:t IDENTIFICADOR:id ASIGNACION expresion:e PUNTO_COMA {: RESULT = new Declaration(t, id, e); :}
+    | CONST tipo:t IDENTIFICADOR:id ASIGNACION expresion:e PUNTO_COMA {: RESULT = new Declaration(t, id, e, true); :}
     ;
 
 asignacion
-    ::= IDENTIFICADOR ASIGNACION expresion
-    | IDENTIFICADOR ASIG_SUMA expresion
-    | IDENTIFICADOR ASIG_RESTA expresion
-    | IDENTIFICADOR ASIG_MULT expresion
-    | IDENTIFICADOR ASIG_DIV expresion
+    ::= IDENTIFICADOR:id ASIGNACION expresion:e {: RESULT = new Assignment(id, e, Assignment.AssignmentOp.ASSIGN); :}
+    | IDENTIFICADOR:id ASIG_SUMA expresion:e {: RESULT = new Assignment(id, e, Assignment.AssignmentOp.ADD_ASSIGN); :}
+    | IDENTIFICADOR:id ASIG_RESTA expresion:e {: RESULT = new Assignment(id, e, Assignment.AssignmentOp.SUB_ASSIGN); :}
+    | IDENTIFICADOR:id ASIG_MULT expresion:e {: RESULT = new Assignment(id, e, Assignment.AssignmentOp.MUL_ASSIGN); :}
+    | IDENTIFICADOR:id ASIG_DIV expresion:e {: RESULT = new Assignment(id, e, Assignment.AssignmentOp.DIV_ASSIGN); :}
     ;
 
 if_stmt
-    ::= IF
-        PARENTESIS_ABRE
-        expresion
-        PARENTESIS_CIERRA
-        sentencia
-        %prec IF_SIN_ELSE
-
-    | IF
-        PARENTESIS_ABRE
-        expresion
-        PARENTESIS_CIERRA
-        sentencia
-        ELSE
-        sentencia
+    ::= IF PARENTESIS_ABRE expresion:e PARENTESIS_CIERRA sentencia:s %prec IF_SIN_ELSE {: RESULT = new IfStatement(e, s); :}
+    | IF PARENTESIS_ABRE expresion:e PARENTESIS_CIERRA sentencia:t ELSE sentencia:el {: RESULT = new IfStatement(e, t, el); :}
     ;
 
-while_stmt
-    ::= WHILE
-        PARENTESIS_ABRE
-        expresion
-        PARENTESIS_CIERRA
-        sentencia
-    ;
+while_stmt ::= WHILE PARENTESIS_ABRE expresion:e PARENTESIS_CIERRA sentencia:s {: RESULT = new WhileStatement(e, s); :};
 
 return_stmt
-    ::= RETURN PUNTO_COMA
-    | RETURN expresion PUNTO_COMA
+    ::= RETURN PUNTO_COMA {: RESULT = new ReturnStatement(); :}
+    | RETURN expresion:e PUNTO_COMA {: RESULT = new ReturnStatement(e); :}
     ;
 
 llamada_funcion
-    ::= IDENTIFICADOR
-        PARENTESIS_ABRE
-        argumentos
-        PARENTESIS_CIERRA
+    ::= IDENTIFICADOR:id PARENTESIS_ABRE argumentos:a PARENTESIS_CIERRA {: RESULT = new FunctionCall(id, a); :}
     ;
 
 argumentos
-    ::= lista_argumentos
-    |
+    ::= lista_argumentos:l {: RESULT = l; :}
+    | {: RESULT = new ArrayList<>(); :}
     ;
 
 lista_argumentos
-    ::= lista_argumentos COMA expresion
-    | expresion
+    ::= lista_argumentos:l COMA expresion:e {: l.add(e); RESULT = l; :}
+    | expresion:e {: List<Expression> l = new ArrayList<>(); l.add(e); RESULT = l; :}
     ;
 
-expresion
-    ::= exp_or
-    ;
+expresion ::= exp_or:e {: RESULT = e; :};
 
 exp_or
-    ::= exp_or OR_LOGICO exp_and
-    | exp_and
+    ::= exp_or:l OR_LOGICO exp_and:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.OR); :}
+    | exp_and:e {: RESULT = e; :}
     ;
 
 exp_and
-    ::= exp_and AND_LOGICO exp_igualdad
-    | exp_igualdad
+    ::= exp_and:l AND_LOGICO exp_igualdad:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.AND); :}
+    | exp_igualdad:e {: RESULT = e; :}
     ;
 
 exp_igualdad
-    ::= exp_igualdad IGUALDAD exp_relacional
-    | exp_igualdad DIFERENTE exp_relacional
-    | exp_relacional
+    ::= exp_igualdad:l IGUALDAD exp_relacional:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.EQ); :}
+    | exp_igualdad:l DIFERENTE exp_relacional:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.NE); :}
+    | exp_relacional:e {: RESULT = e; :}
     ;
 
 exp_relacional
-    ::= exp_relacional MENOR exp_aditiva
-    | exp_relacional MAYOR exp_aditiva
-    | exp_relacional MENOR_IGUAL exp_aditiva
-    | exp_relacional MAYOR_IGUAL exp_aditiva
-    | exp_aditiva
+    ::= exp_relacional:l MENOR exp_aditiva:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.LT); :}
+    | exp_relacional:l MAYOR exp_aditiva:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.GT); :}
+    | exp_relacional:l MENOR_IGUAL exp_aditiva:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.LE); :}
+    | exp_relacional:l MAYOR_IGUAL exp_aditiva:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.GE); :}
+    | exp_aditiva:e {: RESULT = e; :}
     ;
 
 exp_aditiva
-    ::= exp_aditiva SUMA exp_multiplicativa
-    | exp_aditiva RESTA exp_multiplicativa
-    | exp_multiplicativa
+    ::= exp_aditiva:l SUMA exp_multiplicativa:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.PLUS); :}
+    | exp_aditiva:l RESTA exp_multiplicativa:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.MINUS); :}
+    | exp_multiplicativa:e {: RESULT = e; :}
     ;
 
 exp_multiplicativa
-    ::= exp_multiplicativa MULTIPLICACION exp_unaria
-    | exp_multiplicativa DIVISION exp_unaria
-    | exp_multiplicativa MODULO exp_unaria
-    | exp_unaria
+    ::= exp_multiplicativa:l MULTIPLICACION exp_unaria:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.MUL); :}
+    | exp_multiplicativa:l DIVISION exp_unaria:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.DIV); :}
+    | exp_multiplicativa:l MODULO exp_unaria:r {: RESULT = new BinaryOp(l, r, BinaryOp.BinaryOperator.MOD); :}
+    | exp_unaria:e {: RESULT = e; :}
     ;
 
 exp_unaria
-    ::= NOT_LOGICO exp_unaria
-    | RESTA exp_unaria
-    | exp_primaria
+    ::= NOT_LOGICO exp_unaria:e {: RESULT = new UnaryOp(e, UnaryOp.UnaryOperator.NOT); :}
+    | RESTA exp_unaria:e {: RESULT = new UnaryOp(e, UnaryOp.UnaryOperator.MINUS); :}
+    | exp_primaria:e {: RESULT = e; :}
     ;
 
 exp_primaria
-    ::= literal
-    | IDENTIFICADOR
-    | llamada_funcion
-    | PARENTESIS_ABRE expresion PARENTESIS_CIERRA
+    ::= literal:l {: RESULT = l; :}
+    | IDENTIFICADOR:id {: RESULT = new Identifier(id); :}
+    | IDENTIFICADOR:id PARENTESIS_ABRE argumentos:a PARENTESIS_CIERRA {: RESULT = new FunctionCallExpr(id, a); :}
+    | PARENTESIS_ABRE expresion:e PARENTESIS_CIERRA {: RESULT = e; :}
     ;
 
 literal
-    ::= NUM_ENTERO
-    | NUM_HEX
-    | NUM_BINARIO
-    | CARACTER
-    | BOOL_TRUE
-    | BOOL_FALSE
+    ::= NUM_ENTERO:n {: RESULT = new Literal(n, Literal.LiteralType.INTEGER); :}
+    | NUM_HEX:n {: RESULT = new Literal(n, Literal.LiteralType.HEX); :}
+    | NUM_BINARIO:n {: RESULT = new Literal(n, Literal.LiteralType.BINARY); :}
+    | CARACTER:c {: RESULT = new Literal(c, Literal.LiteralType.CHAR); :}
+    | BOOL_TRUE {: RESULT = new Literal(true, Literal.LiteralType.BOOLEAN); :}
+    | BOOL_FALSE {: RESULT = new Literal(false, Literal.LiteralType.BOOLEAN); :}
     ;
